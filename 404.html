@@ -6,13 +6,21 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#080d19">
 <title>404 — Abdelrahman Qarman</title>
+<script>
+/* match the theme the visitor picked on the main site (dark by default) */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("theme"); } catch (e) {}
+  document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+})();
+</script>
 <style>
 :root{
   --bg:#080d19; --card:#101a2e; --ink:#edf3ff; --muted:#9aa9c4; --line:#202d46; --accent:#8ba8ff; --btn-ink:#0a1224;
   --font:-apple-system,"Segoe UI",system-ui,Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif;
 }
-@media(prefers-color-scheme:light){
-  :root{--bg:#f3f6fc; --card:#ffffff; --ink:#17233d; --muted:#68758d; --line:#e1e8f3; --accent:#4263eb; --btn-ink:#ffffff}
+:root[data-theme="light"]{
+  --bg:#f3f6fc; --card:#ffffff; --ink:#17233d; --muted:#68758d; --line:#e1e8f3; --accent:#4263eb; --btn-ink:#ffffff;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
