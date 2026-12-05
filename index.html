@@ -352,6 +352,11 @@ footer{padding:25px 20px;border-color:var(--line)}
 }
 @media(prefers-reduced-motion:reduce){.avatar:hover,.card:hover,.btn:hover,.link:hover,.repo:hover,.crow:hover{transform:none}}
 
+/* ===== in-page links: keep section headings clear of the sticky mobile top bar ===== */
+:root{--bar-h:0px}
+.card{scroll-margin-top:calc(var(--bar-h) + 20px)}
+@media(max-width:850px){:root{--bar-h:calc(64px + env(safe-area-inset-top,0px))}}
+
 </style>
 </head>
 <body>
