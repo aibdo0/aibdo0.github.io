@@ -727,7 +727,13 @@ var DESC = {
   "todo-app": "My Tasks: a small installable to-do app for planning and getting things done.",
   "alkhwarizmi-site": "Al-Khwarizmi: a company site for customs clearance, import and export, with a request-tracking flow."
 };
-var repoState = { status: "loading", list: [] };
+/* last resort when GitHub's API is unavailable and nothing is cached yet */
+var FALLBACK = [
+  { name: "anyas-app", html_url: "https://github.com/aibdo0/anyas-app", description: DESC["anyas-app"], language: "JavaScript", homepage: "https://aibdo0.github.io/anyas-app/", stargazers_count: 0, fork: false, archived: false },
+  { name: "todo-app", html_url: "https://github.com/aibdo0/todo-app", description: DESC["todo-app"], language: "HTML", homepage: "", stargazers_count: 0, fork: false, archived: false },
+  { name: "alkhwarizmi-site", html_url: "https://github.com/aibdo0/alkhwarizmi-site", description: DESC["alkhwarizmi-site"], language: "HTML", homepage: "", stargazers_count: 0, fork: false, archived: false }
+];
+var repoState = { status: "loading", list: [], user: null, stats: false };
 function repoNote(txt) {
   repoBox.innerHTML = "";
   var p = document.createElement("p"); p.className = "repos-note"; p.textContent = txt; repoBox.appendChild(p);
@@ -751,37 +757,59 @@ function renderRepos() {
     var p = document.createElement("p"); p.dir = "auto"; p.textContent = r.description || DESC[r.name] || t("nodesc");
     var m = document.createElement("div"); m.className = "meta";
     if (r.language) { var l = document.createElement("span"); l.className = "lang"; l.textContent = r.language; m.appendChild(l); }
-    if (r.stargazers_count) { var st = document.createElement("span"); st.textContent = "★ " + r.stargazers_count; m.appendChild(st); }
+    if (r.stargazers_count) { var st = document.createElement("span"); st.textContent = "\u2605 " + r.stargazers_count; m.appendChild(st); }
     if (r.homepage) { var d = document.createElement("a"); d.className = "try"; d.href = r.homepage; d.target = "_blank"; d.rel = "noopener noreferrer"; d.textContent = t("try"); m.appendChild(d); }
     card.appendChild(h); card.appendChild(p); card.appendChild(m); repoBox.appendChild(card);
   });
 }
-var ghUser = null;
 function renderStats() {
-  if (!ghUser || repoState.status !== "ok") return;
+  var u = repoState.user;
+  if (!u || !repoState.stats) return;
   var stars = repoState.list.reduce(function (n, r) { return n + (r.stargazers_count || 0); }, 0);
-  document.getElementById("st-repos").textContent = ghUser.public_repos;
-  document.getElementById("st-followers").textContent = ghUser.followers;
+  document.getElementById("st-repos").textContent = u.public_repos;
+  document.getElementById("st-followers").textContent = u.followers;
   document.getElementById("st-stars").textContent = stars;
   document.getElementById("stats").hidden = false;
 }
+/* the list is cached in this browser so the section still works when GitHub's
+   public API is rate limited (60 requests an hour per IP), and so repeat visits
+   cost nothing */
 (function () {
-  function cache(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } }
-  function save(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var KEY = "gh:repos:v2", TTL = 6 * 60 * 60 * 1000, STATS_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+  function read() { try { var c = JSON.parse(localStorage.getItem(KEY) || "null"); return (c && c.v === 2 && c.repos && c.repos.length) ? c : null; } catch (e) { return null; } }
+  function write(list, user) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        v: 2, at: Date.now(), user: user,
+        repos: list.map(function (r) {
+          return { name: r.name, html_url: r.html_url, description: r.description, language: r.language,
+            stargazers_count: r.stargazers_count || 0, homepage: r.homepage, fork: !!r.fork,
+            archived: !!r.archived, pushed_at: r.pushed_at };
+        })
+      }));
+    } catch (e) {}
+  }
+  function show(list, user, withStats) {
+    repoState = { status: "ok", list: list, user: user, stats: withStats };
+    renderRepos(); renderStats();
+  }
   function get(url) { return fetch(url).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
 
-  var c1 = cache("repos"), c2 = cache("ghuser");
-  if (c2) ghUser = c2;
-  if (c1) { repoState = { status: "ok", list: c1 }; renderRepos(); renderStats(); }
-  else {
-    renderRepos();
-    get("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=updated")
-      .then(function (d) { save("repos", d); repoState = { status: "ok", list: d }; renderRepos(); renderStats(); })
-      .catch(function () { repoState = { status: "err", list: [] }; renderRepos(); });
-  }
-  if (!c2) get("https://api.github.com/users/" + USER)
-    .then(function (u) { save("ghuser", u); ghUser = u; renderStats(); })
-    .catch(function () {});
+  var c = read(), age = c ? (Date.now() - c.at) : 0;
+  if (c) show(c.repos, c.user, !!c.user && age < STATS_MAX_AGE);
+  if (c && age < TTL) return;   /* recent enough: no request, no quota spent */
+
+  Promise.all([
+    get("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=updated"),
+    get("https://api.github.com/users/" + USER).catch(function () { return null; })
+  ]).then(function (d) {
+    var list = d[0], user = d[1] || (c && c.user) || null;
+    write(list, user);
+    show(list, user, !!user);
+  }).catch(function () {
+    if (c) return;              /* keep the cached list on screen */
+    show(FALLBACK, null, false); /* nothing cached yet: use the built-in list */
+  });
 })();
 
 /* ===================== animated dots background ===================== */
