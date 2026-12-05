@@ -357,6 +357,13 @@ footer{padding:25px 20px;border-color:var(--line)}
 .card{scroll-margin-top:calc(var(--bar-h) + 20px)}
 @media(max-width:850px){:root{--bar-h:calc(64px + env(safe-area-inset-top,0px))}}
 
+/* ===== repo cards: whole card opens the repo, "try it" opens the live demo ===== */
+.repo{position:relative}
+.repo h3 a{color:inherit;text-decoration:none}
+.repo h3 a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.repo .try{position:relative;z-index:2;color:var(--accent);font-weight:600;white-space:nowrap;text-decoration:none}
+.repo .try:hover{text-decoration:underline}
+
 </style>
 </head>
 <body>
@@ -543,8 +550,8 @@ var AR = {
   _langBtn: "EN", _langAria: "Switch language to English"
 };
 var JS_TEXT = {
-  en: { load: "Loading projects…", none: "No public projects to show yet.", err: "Couldn't load projects right now. You can browse them directly on GitHub.", nodesc: "No description" },
-  ar: { load: "جارٍ تحميل المشاريع…", none: "لا توجد مشاريع عامة لعرضها حتى الآن.", err: "تعذّر تحميل المشاريع الآن. يمكنك تصفحها مباشرة على GitHub.", nodesc: "بدون وصف" }
+  en: { load: "Loading projects…", none: "No public projects to show yet.", err: "Couldn't load projects right now. You can browse them directly on GitHub.", nodesc: "No description", try: "Try it ↗" },
+  ar: { load: "جارٍ تحميل المشاريع…", none: "لا توجد مشاريع عامة لعرضها حتى الآن.", err: "تعذّر تحميل المشاريع الآن. يمكنك تصفحها مباشرة على GitHub.", nodesc: "بدون وصف", try: "جرّبه ↗" }
 };
 var lang = "en";
 var metaDesc = document.querySelector('meta[name="description"]');
@@ -633,6 +640,12 @@ document.getElementById("lang").addEventListener("click", function () { setLang(
 
 /* ===================== projects from GitHub ===================== */
 var USER = "aibdo0", repoBox = document.getElementById("repos");
+/* one-line descriptions for repos that have none on GitHub */
+var DESC = {
+  "anyas-app": "Anyas: a daily companion web app for prayer times, Qur'an and adhkar, in Arabic.",
+  "todo-app": "My Tasks: a small installable to-do app for planning and getting things done.",
+  "alkhwarizmi-site": "Al-Khwarizmi: a company site for customs clearance, import and export, with a request-tracking flow."
+};
 var repoState = { status: "loading", list: [] };
 function repoNote(txt) {
   repoBox.innerHTML = "";
@@ -641,20 +654,25 @@ function repoNote(txt) {
 function renderRepos() {
   if (repoState.status === "loading") return repoNote(t("load"));
   if (repoState.status === "err") return repoNote(t("err"));
-  var list = repoState.list.filter(function (r) { return !r.fork && !r.archived && r.name.toLowerCase() !== USER + ".github.io"; })
+  var list = repoState.list.filter(function (r) { return !r.fork && !r.archived && r.name.toLowerCase() !== USER && r.name.toLowerCase() !== USER + ".github.io"; })
     .sort(function (a, b) { return (b.stargazers_count - a.stargazers_count) || (new Date(b.pushed_at) - new Date(a.pushed_at)); })
     .slice(0, 6);
   if (!list.length) return repoNote(t("none"));
   repoBox.innerHTML = "";
   list.forEach(function (r) {
-    var a = document.createElement("a");
-    a.className = "repo"; a.href = r.html_url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    var h = document.createElement("h3"); h.textContent = r.name;
-    var p = document.createElement("p"); p.textContent = r.description || t("nodesc");
+    var card = document.createElement("div");
+    card.className = "repo";
+    var h = document.createElement("h3");
+    var link = document.createElement("a");
+    link.href = r.html_url; link.target = "_blank"; link.rel = "noopener noreferrer";
+    link.textContent = r.name;
+    h.appendChild(link);
+    var p = document.createElement("p"); p.dir = "auto"; p.textContent = r.description || DESC[r.name] || t("nodesc");
     var m = document.createElement("div"); m.className = "meta";
     if (r.language) { var l = document.createElement("span"); l.className = "lang"; l.textContent = r.language; m.appendChild(l); }
     if (r.stargazers_count) { var st = document.createElement("span"); st.textContent = "★ " + r.stargazers_count; m.appendChild(st); }
-    a.appendChild(h); a.appendChild(p); a.appendChild(m); repoBox.appendChild(a);
+    if (r.homepage) { var d = document.createElement("a"); d.className = "try"; d.href = r.homepage; d.target = "_blank"; d.rel = "noopener noreferrer"; d.textContent = t("try"); m.appendChild(d); }
+    card.appendChild(h); card.appendChild(p); card.appendChild(m); repoBox.appendChild(card);
   });
 }
 var ghUser = null;
