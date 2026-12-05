@@ -10,11 +10,13 @@
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark light">
 <meta name="format-detection" content="telephone=no">
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 <link rel="canonical" href="https://aibdo0.github.io/">
 <link rel="alternate" hreflang="x-default" href="https://aibdo0.github.io/">
@@ -30,15 +32,20 @@
 <meta property="og:site_name" content="Abdelrahman Qarman | عبدالرحمن قرمان">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ar_EG">
-<meta property="og:image" content="https://github.com/aibdo0.png">
+<meta property="og:image" content="https://aibdo0.github.io/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abdelrahman Qarman — Networks, Linux &amp; Cybersecurity">
 <meta property="profile:first_name" content="Abdelrahman">
 <meta property="profile:last_name" content="Qarman">
 
 <!-- Social preview -->
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Abdelrahman Qarman | عبدالرحمن قرمان">
 <meta name="twitter:description" content="Personal website of Abdelrahman Qarman — Networks, Linux, Systems, Cybersecurity & Open Source.">
-<meta name="twitter:image" content="https://github.com/aibdo0.png">
+<meta name="twitter:image" content="https://aibdo0.github.io/og-image.png">
+<meta name="twitter:image:alt" content="Abdelrahman Qarman — Networks, Linux &amp; Cybersecurity">
 
 <!-- Structured Data: Person + WebSite + WebPage -->
 <script type="application/ld+json">
@@ -357,6 +364,11 @@ footer{padding:25px 20px;border-color:var(--line)}
 .card{scroll-margin-top:calc(var(--bar-h) + 20px)}
 @media(max-width:850px){:root{--bar-h:calc(64px + env(safe-area-inset-top,0px))}}
 
+/* keyboard skip link */
+.skip{position:fixed;inset-inline-start:12px;top:-64px;z-index:60;padding:10px 16px;border-radius:10px;
+  background:var(--accent);color:#fff;font-weight:700;font-size:.88rem;transition:top .18s ease}
+.skip:focus{top:calc(12px + env(safe-area-inset-top,0px))}
+
 /* ===== repo cards: whole card opens the repo, "try it" opens the live demo ===== */
 .repo{position:relative}
 .repo h3 a{color:inherit;text-decoration:none}
@@ -367,6 +379,7 @@ footer{padding:25px 20px;border-color:var(--line)}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 <canvas id="bg" aria-hidden="true"></canvas>
 
 <!-- ===== sidebar ===== -->
@@ -529,6 +542,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 var AR = {
   name: "عبدالرحمن قرمان",
   tagline: "شبكات • Linux • أمن سيبراني",
+  skip: "تخطَّ إلى المحتوى",
   navHome: "الرئيسية", navAbout: "عني", navSkills: "الاهتمامات", navProjects: "مشاريعي", navLinks: "روابطي", navContact: "تواصل معي",
   heroAlt: "Abdelrahman Qarman",
   heroText: "مهتم بالشبكات وأنظمة التشغيل وLinux وOpen Source، وأسعى لتطوير مهاراتي التقنية من خلال التعلم والمشاريع والتجارب العملية.",
@@ -617,7 +631,11 @@ document.getElementById("lang").addEventListener("click", function () { setLang(
     var y = window.scrollY + 120, cur = 0;
     secs.forEach(function (s, i) { if (s && s.offsetTop <= y) cur = i; });
     if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = secs.length - 1;
-    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+    links.forEach(function (a, i) {
+      var on = i === cur;
+      a.classList.toggle("on", on);
+      if (on) { a.setAttribute("aria-current", "location"); } else { a.removeAttribute("aria-current"); }
+    });
   }
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
