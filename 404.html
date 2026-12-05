@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080d19">
+<title>404 — Abdelrahman Qarman</title>
+<style>
+:root{
+  --bg:#080d19; --card:#101a2e; --ink:#edf3ff; --muted:#9aa9c4; --line:#202d46; --accent:#8ba8ff; --btn-ink:#0a1224;
+  --font:-apple-system,"Segoe UI",system-ui,Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif;
+}
+@media(prefers-color-scheme:light){
+  :root{--bg:#f3f6fc; --card:#ffffff; --ink:#17233d; --muted:#68758d; --line:#e1e8f3; --accent:#4263eb; --btn-ink:#ffffff}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;
+  display:grid;place-items:center;padding:24px;line-height:1.7;-webkit-text-size-adjust:100%;
+}
+.card{
+  width:min(100%,480px);background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:40px 32px;text-align:center;box-shadow:0 14px 38px rgba(25,48,91,.10);
+}
+.code{font-size:4.5rem;font-weight:800;letter-spacing:-.04em;color:var(--accent);line-height:1}
+h1{font-size:1.35rem;margin-top:14px}
+.ar{color:var(--muted);font-size:1.05rem;margin-top:6px}
+p.text{color:var(--muted);font-size:.95rem;margin-top:14px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:26px;
+  padding:12px 22px;border-radius:14px;background:var(--accent);color:var(--btn-ink);font-weight:700;
+  text-decoration:none;font-size:.95rem;border:1px solid transparent;
+}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.btn:hover{filter:brightness(1.07)}
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="code">404</p>
+  <h1>This page doesn't exist</h1>
+  <p class="ar" lang="ar" dir="rtl">هذه الصفحة غير موجودة</p>
+  <p class="text">The link may be broken or the page may have moved.</p>
+  <a class="btn" href="/">Home &middot; الرئيسية</a>
+</main>
+</body>
+</html>
